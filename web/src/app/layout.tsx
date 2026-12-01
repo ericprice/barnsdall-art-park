@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({children}: {children: React.ReactNode}) {
-  const {settings, homeSubtitle, organizationColors} = await getShell()
+  const {settings, organizationColors} = await getShell()
   const foundationLight = hexColor(
     organizationColors.find(({_id}) => _id === 'organization-foundation')?.light,
   )
@@ -46,7 +46,6 @@ export default async function RootLayout({children}: {children: React.ReactNode}
               navigation: settings.navigation,
               searchPlaceholders: settings.searchPlaceholders,
             }}
-            homeSubtitle={homeSubtitle}
             initialSunset={getParkSunset(new Date()).toISOString()}
           />
           {children}

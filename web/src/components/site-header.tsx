@@ -10,7 +10,6 @@ import {ParkUtilityInfo} from './park-utility-info'
 import {NavigationGroup} from './navigation-group'
 import {usePinnedHeader} from './use-pinned-header'
 import {HeaderSearch} from './header-search'
-import {PageSubtitle} from './page-heading'
 
 function Magnifier() {
   return (
@@ -22,9 +21,9 @@ function Magnifier() {
 }
 
 type Settings = Pick<SiteSettings, 'title' | 'navigation' | 'searchPlaceholders'>
-type HeaderProps = {settings: Settings; initialSunset: string; homeSubtitle?: string}
+type HeaderProps = {settings: Settings; initialSunset: string}
 
-export function SiteHeader({settings, initialSunset, homeSubtitle}: HeaderProps) {
+export function SiteHeader({settings, initialSunset}: HeaderProps) {
   const pathname = usePathname()
   return (
     <Navigation
@@ -32,17 +31,11 @@ export function SiteHeader({settings, initialSunset, homeSubtitle}: HeaderProps)
       pathname={pathname}
       settings={settings}
       initialSunset={initialSunset}
-      homeSubtitle={homeSubtitle}
     />
   )
 }
 
-function Navigation({
-  pathname,
-  settings,
-  initialSunset,
-  homeSubtitle,
-}: HeaderProps & {pathname: string}) {
+function Navigation({pathname, settings, initialSunset}: HeaderProps & {pathname: string}) {
   const isHome = pathname === '/'
   const {pinned, header, intro} = usePinnedHeader()
   const compact = !isHome || pinned
@@ -162,7 +155,6 @@ function Navigation({
           <div className="park-masthead" role="img" aria-label={settings.title} tabIndex={-1}>
             <ParkImage image="/identity/barnsdall-art-park.svg" sizes="96vw" priority />
           </div>
-          <PageSubtitle subtitle={homeSubtitle} />
         </div>
       )}
       <header

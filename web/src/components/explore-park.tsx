@@ -16,6 +16,8 @@ export function ExplorePark({places, title}: {places: ContentEntry[]; title: str
   const previewTap = useRef(false)
   const selected = places.find((place) => place.id === selection.current) ?? places[0]
   if (!selected) return null
+  const selectedName = selected.title.split(': ', 1)[0]
+  const description = selected.title.slice(selectedName.length + 2) || selectedName
 
   // A location keeps its silhouette when an editor reorders the list.
   const indexes = new Map(
@@ -26,7 +28,14 @@ export function ExplorePark({places, title}: {places: ContentEntry[]; title: str
   )
   const locations = places.map((place) => {
     const index = indexes.get(place.id)!
-    return {place, photoDot: dots[index % dots.length], labelDot: dots[(index + 5) % dots.length]}
+    const name = place.title.split(': ', 1)[0]
+    return {
+      place,
+      name,
+      photoDot: dots[index % dots.length],
+      labelDot: dots[(index + 5) % dots.length],
+      horizontal: index % 2 === 1,
+    }
   })
   const selectedIndex = places.indexOf(selected)
   const column = selectedIndex % 3
@@ -37,31 +46,34 @@ export function ExplorePark({places, title}: {places: ContentEntry[]; title: str
     <section className="explore" aria-labelledby="explore-heading">
       <div className="explore__picture" data-position={photoPosition} aria-hidden="true">
         {locations.map(
-          ({place, photoDot}) =>
+          ({place, photoDot, horizontal}) =>
             (place.id === selected.id || place.id === selection.previous) && (
               <div
                 key={place.id}
+                data-horizontal={horizontal}
                 style={{
                   ...themeStyle(themeForEntry(place)),
                   maskImage: `url("/identity/dots/${photoDot}.svg")`,
                 }}
                 data-current={place.id === selected.id}
               >
-                <ParkImage
-                  orgTheme={themeForEntry(place)}
-                  image={place.image}
-                  sizes="(max-width: 44rem) 70vw, (max-width: 64rem) 35vw, 22.4rem"
-                />
+                <div>
+                  <ParkImage
+                    orgTheme={themeForEntry(place)}
+                    image={place.image}
+                    sizes="(max-width: 44rem) 70vw, (max-width: 64rem) 35vw, 22.4rem"
+                  />
+                </div>
               </div>
             ),
         )}
       </div>
       <h2 id="explore-heading">{title}</h2>
       <ul className="explore__places">
-        {locations.map(({place, labelDot}) => (
+        {locations.map(({place, name, labelDot}) => (
           <li
             key={place.id}
-            data-wrap={/^hollyhock\s+house$/i.test(place.title.trim()) ? 'words' : undefined}
+            data-wrap={/^hollyhock\s+house$/i.test(name.trim()) ? 'words' : undefined}
           >
             <Link
               href={place.href}
@@ -87,13 +99,13 @@ export function ExplorePark({places, title}: {places: ContentEntry[]; title: str
                 previewTap.current = false
               }}
             >
-              <span>{place.title}</span>
+              <span>{name}</span>
             </Link>
           </li>
         ))}
       </ul>
       <p className="explore__description" id="explore-description">
-        <Link href={selected.href}>{selected.subtitle || selected.title}</Link>
+        <Link href={selected.href}>{description}</Link>
       </p>
     </section>
   )

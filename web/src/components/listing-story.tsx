@@ -32,12 +32,7 @@ export async function ListingStory({entry}: {entry: ContentEntry}) {
       className={'listing-story ' + (news ? 'news-story' : 'programme-story')}
     >
       <article>
-        <PageHeading
-          title={entry.title}
-          label={entry.organization}
-          subtitle={entry.subtitle}
-          className="listing-head"
-        >
+        <PageHeading title={entry.title} label={entry.organization} className="listing-head">
           {news && <EntryDate entry={entry} />}
         </PageHeading>
         <StoryGallery

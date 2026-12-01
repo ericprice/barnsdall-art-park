@@ -43,6 +43,9 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
+  > :is(blockquote, .lead--quote) em {
+    font-style: normal;
+  }
   figure {
     margin-block: 2rem;
   }

@@ -56,7 +56,6 @@ export type HomePage = {
   _createdAt: string
   _updatedAt: string
   _rev: string
-  subtitle?: string
   heroSlides?: Array<{
     title?: string
     summary?: string
@@ -132,8 +131,6 @@ export type SiteSettings = {
   _rev: string
   title?: string
   description?: string
-  eventsSubtitle?: string
-  newsSubtitle?: string
   searchPlaceholders?: Array<string>
   footerLinks?: Array<
     {
@@ -269,7 +266,6 @@ export type Page = {
   _rev: string
   title?: string
   organizationRef?: OrganizationReference
-  subtitle?: string
   body?: RichText
   slug?: Slug
   contentSections?: Array<{
@@ -429,7 +425,6 @@ export type Place = {
   title?: string
   organizationRef?: OrganizationReference
   externalUrl?: string
-  subtitle?: string
   body?: RichText
   slug?: Slug
   contentSections?: Array<{
@@ -492,7 +487,6 @@ export type Event = {
   title?: string
   organizationRef?: OrganizationReference
   externalUrl?: string
-  subtitle?: string
   body?: RichText
   slug?: Slug
   image?: ParkImage
@@ -519,7 +513,6 @@ export type Article = {
   _updatedAt: string
   _rev: string
   title?: string
-  subtitle?: string
   date?: string
   organizationRef?: OrganizationReference
   summary?: string
@@ -817,7 +810,7 @@ export type DESTINATIONS_QUERY_RESULT = Array<
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SHELL_QUERY
-// Query: {  "organizationColors": *[_type == "organization"] | order(displayOrder asc, lower(title) asc, _id asc){_id, light, dark},  "settings": *[_id == "siteSettings" && _type == "siteSettings"][0]{    title, description, eventsSubtitle, newsSubtitle, footer, address, socialLinks, footerText, landAcknowledgment, quotes,    navigation, searchPlaceholders, footerLinks, legalPages[]->{_id, title, "slug": slug.current}  },  "homeSubtitle": *[_id == "homePage" && _type == "homePage"][0].subtitle}
+// Query: {  "organizationColors": *[_type == "organization"] | order(displayOrder asc, lower(title) asc, _id asc){_id, light, dark},  "settings": *[_id == "siteSettings" && _type == "siteSettings"][0]{    title, description, footer, address, socialLinks, footerText, landAcknowledgment, quotes,    navigation, searchPlaceholders, footerLinks, legalPages[]->{_id, title, "slug": slug.current}  }}
 export type SHELL_QUERY_RESULT = {
   organizationColors: Array<{
     _id: string
@@ -827,8 +820,6 @@ export type SHELL_QUERY_RESULT = {
   settings: {
     title: string | null
     description: string | null
-    eventsSubtitle: string | null
-    newsSubtitle: string | null
     footer: {
       footerText?: FooterProse
       address?: FooterProse
@@ -873,12 +864,11 @@ export type SHELL_QUERY_RESULT = {
       slug: string | null
     }> | null
   } | null
-  homeSubtitle: string | null
 }
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: HOME_QUERY
-// Query: {  "home": *[_id == "homePage" && _type == "homePage"][0]{    historyLink, heroSlides[]{_key, title, summary, image, link, organizationRef, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}, celebration,    features[]{image, caption, background, entry->{_id, _type, slug, organizationRef, externalUrl, title, summary, image,  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},    exploreLocations[]{image, location->{_id, _type, slug, organizationRef, externalUrl, title, subtitle, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}}  },  "milestones": *[_id == $historyId][0].timelineEntries[showOnHomepage == true]{    _key, "year": coalesce(homeHighlight.year,dateLabel), "summary": coalesce(homeHighlight.summary,description), link  }}
+// Query: {  "home": *[_id == "homePage" && _type == "homePage"][0]{    historyLink, heroSlides[]{_key, title, summary, image, link, organizationRef, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}, celebration,    features[]{image, caption, background, entry->{_id, _type, slug, organizationRef, externalUrl, title, summary, image,  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},    exploreLocations[]{image, location->{_id, _type, slug, organizationRef, externalUrl, title, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}}  },  "milestones": *[_id == $historyId][0].timelineEntries[showOnHomepage == true]{    _key, "year": coalesce(homeHighlight.year,dateLabel), "summary": coalesce(homeHighlight.summary,description), link  }}
 export type HOME_QUERY_RESULT = {
   home: {
     historyLink: Link | null
@@ -995,7 +985,6 @@ export type HOME_QUERY_RESULT = {
         organizationRef: OrganizationReference | null
         externalUrl: string | null
         title: string | null
-        subtitle: string | null
         orgTheme: {
           title: string | null
           light: string | null
@@ -1038,7 +1027,7 @@ export type EVENTS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: NEWS_ROUTES_QUERY
-// Query: *[_type == "article" && defined(slug.current) && (_type != "article" || slug.current != "olive-grove")] | order(defined(coalesce(date, publishedAt)) desc, coalesce(date, publishedAt) desc, title asc, _id asc){_id, _type, slug, organizationRef, externalUrl, title, subtitle, summary}
+// Query: *[_type == "article" && defined(slug.current) && (_type != "article" || slug.current != "olive-grove")] | order(defined(coalesce(date, publishedAt)) desc, coalesce(date, publishedAt) desc, title asc, _id asc){_id, _type, slug, organizationRef, externalUrl, title, summary}
 export type NEWS_ROUTES_QUERY_RESULT = Array<{
   _id: string
   _type: 'article'
@@ -1050,7 +1039,6 @@ export type NEWS_ROUTES_QUERY_RESULT = Array<{
   organizationRef: OrganizationReference | null
   externalUrl: string | null
   title: string | null
-  subtitle: string | null
   summary: string | null
 }>
 
@@ -1108,7 +1096,7 @@ export type NEWS_CARDS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: CONTENT_QUERY
-// Query: *[_type == $type && slug.current == $slug && _type in ["page","place","event","article"]][0]{    ...,    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": coalesce(subtitle, pt::text(body[0...1][style == "lead"])), "organization": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]).title}}},    _type == "article" => {"date": coalesce(date, publishedAt), "relatedCards": (relatedStories[]->)[(_type != "article" || slug.current != "olive-grove")]{_id, _type, slug, organizationRef, externalUrl, title, summary, image,  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},    "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}  }
+// Query: *[_type == $type && slug.current == $slug && _type in ["page","place","event","article"]][0]{    ...,    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": pt::text(body[0...1][style == "lead"]), "organization": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]).title}}},    _type == "article" => {"date": coalesce(date, publishedAt), "relatedCards": (relatedStories[]->)[(_type != "article" || slug.current != "olive-grove")]{_id, _type, slug, organizationRef, externalUrl, title, summary, image,  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},    "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}  }
 export type CONTENT_QUERY_RESULT =
   | {
       _id: string
@@ -1117,7 +1105,6 @@ export type CONTENT_QUERY_RESULT =
       _updatedAt: string
       _rev: string
       title?: string
-      subtitle?: string
       date: string | null
       organizationRef?: OrganizationReference
       summary?: string
@@ -1170,7 +1157,6 @@ export type CONTENT_QUERY_RESULT =
       title?: string
       organizationRef?: OrganizationReference
       externalUrl?: string
-      subtitle?: string
       body?: RichText
       slug?: Slug
       image?: ParkImage
@@ -1202,7 +1188,6 @@ export type CONTENT_QUERY_RESULT =
       _rev: string
       title?: string
       organizationRef?: OrganizationReference
-      subtitle?: string
       body?: RichText
       slug?: Slug
       contentSections?: Array<{
@@ -1366,7 +1351,6 @@ export type CONTENT_QUERY_RESULT =
       title?: string
       organizationRef?: OrganizationReference
       externalUrl?: string
-      subtitle?: string
       body?: RichText
       slug?: Slug
       contentSections?: Array<{
@@ -1478,7 +1462,7 @@ export type SITEMAP_QUERY_RESULT = Array<
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SEARCH_CATALOG_QUERY
-// Query: *[_type in ["page", "place", "event", "article"] && (_type != "article" || slug.current != "olive-grove") &&  defined(title) && (defined(slug.current) || defined(externalUrl))]{    _id, _type, slug, organizationRef, externalUrl, title, "description": array::join(array::compact([subtitle, summary]), " "), "text": array::join(array::compact([  slug.current,  coalesce(organizationRef->title, $organizations[id == ^.organizationRef._ref][0].title),  select(!defined(externalUrl) => pt::text(body)),  ...coalesce(contentSections[].title, []),  ...coalesce(contentSections[].links[].label, []),  ...coalesce(contentSections[]{"text": pt::text(body)}.text, []),  ...coalesce(contentSections[].entries[].title, []),  ...coalesce(contentSections[].entries[].links[].label, []),  ...coalesce(contentSections[].entries[]{"text": pt::text(body)}.text, []),  ...coalesce(boardMembers[].name, []), ...coalesce(boardMembers[].role, []),  ...coalesce(boardMembers[].affiliation, []), ...coalesce(boardMembers[].bio, []),  ...coalesce(staffMembers[].name, []), ...coalesce(staffMembers[].role, []),  ...coalesce(staffMembers[].affiliation, []), ...coalesce(staffMembers[].bio, []),  ...coalesce(partners[].name, []), ...coalesce(supporterYears[].groups[].supporters[].name, []),  ...coalesce(initiativeCards[!defined(page)].title, []), ...coalesce(initiativeCards[].summary, []),  ...coalesce(donationSections[].title, []), ...coalesce(donationSections[].label, []), ...coalesce(donationSections[].summary, []),  ...coalesce(donationSections[].ways[].title, []), ...coalesce(donationSections[].ways[].summary, []),  ...coalesce(donationSections[].levels[].title, []), ...coalesce(donationSections[].levels[].summary, []),  ...coalesce(timelineEntries[].dateLabel, []), ...coalesce(timelineEntries[].description, [])]), " ")}
+// Query: *[_type in ["page", "place", "event", "article"] && (_type != "article" || slug.current != "olive-grove") &&  defined(title) && (defined(slug.current) || defined(externalUrl))]{    _id, _type, slug, organizationRef, externalUrl, title, "description": summary, "text": array::join(array::compact([  slug.current,  coalesce(organizationRef->title, $organizations[id == ^.organizationRef._ref][0].title),  select(!defined(externalUrl) => pt::text(body)),  ...coalesce(contentSections[].title, []),  ...coalesce(contentSections[].links[].label, []),  ...coalesce(contentSections[]{"text": pt::text(body)}.text, []),  ...coalesce(contentSections[].entries[].title, []),  ...coalesce(contentSections[].entries[].links[].label, []),  ...coalesce(contentSections[].entries[]{"text": pt::text(body)}.text, []),  ...coalesce(boardMembers[].name, []), ...coalesce(boardMembers[].role, []),  ...coalesce(boardMembers[].affiliation, []), ...coalesce(boardMembers[].bio, []),  ...coalesce(staffMembers[].name, []), ...coalesce(staffMembers[].role, []),  ...coalesce(staffMembers[].affiliation, []), ...coalesce(staffMembers[].bio, []),  ...coalesce(partners[].name, []), ...coalesce(supporterYears[].groups[].supporters[].name, []),  ...coalesce(initiativeCards[!defined(page)].title, []), ...coalesce(initiativeCards[].summary, []),  ...coalesce(donationSections[].title, []), ...coalesce(donationSections[].label, []), ...coalesce(donationSections[].summary, []),  ...coalesce(donationSections[].ways[].title, []), ...coalesce(donationSections[].ways[].summary, []),  ...coalesce(donationSections[].levels[].title, []), ...coalesce(donationSections[].levels[].summary, []),  ...coalesce(timelineEntries[].dateLabel, []), ...coalesce(timelineEntries[].description, [])]), " ")}
 export type SEARCH_CATALOG_QUERY_RESULT = Array<
   | {
       _id: string
@@ -1487,7 +1471,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = Array<
       organizationRef: OrganizationReference | null
       externalUrl: string | null
       title: string
-      description: string
+      description: string | null
       text: string | null
     }
   | {
@@ -1497,7 +1481,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = Array<
       organizationRef: OrganizationReference | null
       externalUrl: string | null
       title: string
-      description: string
+      description: null
       text: string | null
     }
   | {
@@ -1507,7 +1491,7 @@ export type SEARCH_CATALOG_QUERY_RESULT = Array<
       organizationRef: OrganizationReference | null
       externalUrl: null
       title: string
-      description: string
+      description: null
       text: string | null
     }
   | {
@@ -1517,14 +1501,14 @@ export type SEARCH_CATALOG_QUERY_RESULT = Array<
       organizationRef: OrganizationReference | null
       externalUrl: string | null
       title: string
-      description: string
+      description: null
       text: string | null
     }
 >
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SEARCH_CARDS_QUERY
-// Query: *[_type in ["page", "place", "event", "article"] && _id in $ids]{  _id, _type, slug, organizationRef, externalUrl, title, summary, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt), subtitle,  "image": select(_type == "place" => gallery[defined(asset)][0], image),  "bodyText": select(!defined(externalUrl) =>    pt::text(body[_type == "block" && (!defined(style) || style in ["normal", "lead"]) &&      !defined(listItem) && pt::text([@]) match "*"][0...1]))}
+// Query: *[_type in ["page", "place", "event", "article"] && _id in $ids]{  _id, _type, slug, organizationRef, externalUrl, title, summary, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt),  "image": select(_type == "place" => gallery[defined(asset)][0], image),  "bodyText": select(!defined(externalUrl) =>    pt::text(body[_type == "block" && (!defined(style) || style in ["normal", "lead"]) &&      !defined(listItem) && pt::text([@]) match "*"][0...1]))}
 export type SEARCH_CARDS_QUERY_RESULT = Array<
   | {
       _id: string
@@ -1544,7 +1528,6 @@ export type SEARCH_CARDS_QUERY_RESULT = Array<
       repeatsUntil: null
       allDay: null
       date: string | null
-      subtitle: string | null
       image: EditorialImage | null
       bodyText: string | null
     }
@@ -1566,7 +1549,6 @@ export type SEARCH_CARDS_QUERY_RESULT = Array<
       repeatsUntil: string | null
       allDay: boolean | null
       date: null
-      subtitle: string | null
       image: ParkImage | null
       bodyText: string | null
     }
@@ -1588,7 +1570,6 @@ export type SEARCH_CARDS_QUERY_RESULT = Array<
       repeatsUntil: null
       allDay: null
       date: null
-      subtitle: string | null
       image: ParkImage | null
       bodyText: string
     }
@@ -1610,7 +1591,6 @@ export type SEARCH_CARDS_QUERY_RESULT = Array<
       repeatsUntil: null
       allDay: null
       date: null
-      subtitle: string | null
       image:
         | ({
             _key: string
@@ -1624,16 +1604,16 @@ export type SEARCH_CARDS_QUERY_RESULT = Array<
 declare global {
   interface SanityQueries {
     '*[_id in $ids]{_id, _type, slug, organizationRef, externalUrl}': DESTINATIONS_QUERY_RESULT
-    '{\n  "organizationColors": *[_type == "organization"] | order(displayOrder asc, lower(title) asc, _id asc){_id, light, dark},\n  "settings": *[_id == "siteSettings" && _type == "siteSettings"][0]{\n    title, description, eventsSubtitle, newsSubtitle, footer, address, socialLinks, footerText, landAcknowledgment, quotes,\n    navigation, searchPlaceholders, footerLinks, legalPages[]->{_id, title, "slug": slug.current}\n  },\n  "homeSubtitle": *[_id == "homePage" && _type == "homePage"][0].subtitle\n}': SHELL_QUERY_RESULT
-    '{\n  "home": *[_id == "homePage" && _type == "homePage"][0]{\n    historyLink, heroSlides[]{_key, title, summary, image, link, organizationRef, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}, celebration,\n    features[]{image, caption, background, entry->{_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},\n    exploreLocations[]{image, location->{_id, _type, slug, organizationRef, externalUrl, title, subtitle, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}}\n  },\n  "milestones": *[_id == $historyId][0].timelineEntries[showOnHomepage == true]{\n    _key, "year": coalesce(homeHighlight.year,dateLabel), "summary": coalesce(homeHighlight.summary,description), link\n  }\n}': HOME_QUERY_RESULT
+    '{\n  "organizationColors": *[_type == "organization"] | order(displayOrder asc, lower(title) asc, _id asc){_id, light, dark},\n  "settings": *[_id == "siteSettings" && _type == "siteSettings"][0]{\n    title, description, footer, address, socialLinks, footerText, landAcknowledgment, quotes,\n    navigation, searchPlaceholders, footerLinks, legalPages[]->{_id, title, "slug": slug.current}\n  }\n}': SHELL_QUERY_RESULT
+    '{\n  "home": *[_id == "homePage" && _type == "homePage"][0]{\n    historyLink, heroSlides[]{_key, title, summary, image, link, organizationRef, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}, celebration,\n    features[]{image, caption, background, entry->{_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},\n    exploreLocations[]{image, location->{_id, _type, slug, organizationRef, externalUrl, title, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}}}\n  },\n  "milestones": *[_id == $historyId][0].timelineEntries[showOnHomepage == true]{\n    _key, "year": coalesce(homeHighlight.year,dateLabel), "summary": coalesce(homeHighlight.summary,description), link\n  }\n}': HOME_QUERY_RESULT
     '*[_type == "event"] | order(startsAt asc, _id asc){_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}': EVENTS_QUERY_RESULT
-    '*[_type == "article" && defined(slug.current) && (_type != "article" || slug.current != "olive-grove")] | order(defined(coalesce(date, publishedAt)) desc, coalesce(date, publishedAt) desc, title asc, _id asc){_id, _type, slug, organizationRef, externalUrl, title, subtitle, summary}': NEWS_ROUTES_QUERY_RESULT
+    '*[_type == "article" && defined(slug.current) && (_type != "article" || slug.current != "olive-grove")] | order(defined(coalesce(date, publishedAt)) desc, coalesce(date, publishedAt) desc, title asc, _id asc){_id, _type, slug, organizationRef, externalUrl, title, summary}': NEWS_ROUTES_QUERY_RESULT
     '{\n  "previous": *[_type == "article" && defined(title) && defined(slug.current) && (_type != "article" || slug.current != "olive-grove") &&\n  (organizationRef._ref in $hostIds ||\n    string::startsWith(externalUrl, "https://") || string::startsWith(externalUrl, "http://")) && select(defined($date) =>\n  (!defined(coalesce(date, publishedAt)) || coalesce(date, publishedAt) < $date || (coalesce(date, publishedAt) == $date && (title > $title || (title == $title && _id > $id)))),\n  !defined(coalesce(date, publishedAt)) && (title > $title || (title == $title && _id > $id)))] | order(defined(coalesce(date, publishedAt)) desc, coalesce(date, publishedAt) desc, title asc, _id asc)[0]{_id, _type, slug, organizationRef, externalUrl},\n  "next": *[_type == "article" && defined(title) && defined(slug.current) && (_type != "article" || slug.current != "olive-grove") &&\n  (organizationRef._ref in $hostIds ||\n    string::startsWith(externalUrl, "https://") || string::startsWith(externalUrl, "http://")) && select(defined($date) =>\n  (coalesce(date, publishedAt) > $date || (coalesce(date, publishedAt) == $date && (title < $title || (title == $title && _id < $id)))),\n  defined(coalesce(date, publishedAt)) || (title < $title || (title == $title && _id < $id)))] | order(defined(coalesce(date, publishedAt)) asc, coalesce(date, publishedAt) asc, title desc, _id desc)[0]{_id, _type, slug, organizationRef, externalUrl}\n}': NEWS_NEIGHBORS_QUERY_RESULT
     '*[_type == "article" && _id in $ids]{_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}': NEWS_CARDS_QUERY_RESULT
-    '*[_type == $type && slug.current == $slug && _type in ["page","place","event","article"]][0]{\n    ...,\n    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": coalesce(subtitle, pt::text(body[0...1][style == "lead"])), "organization": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]).title}}},\n    _type == "article" => {"date": coalesce(date, publishedAt), "relatedCards": (relatedStories[]->)[(_type != "article" || slug.current != "olive-grove")]{_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},\n    "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}\n  }': CONTENT_QUERY_RESULT
+    '*[_type == $type && slug.current == $slug && _type in ["page","place","event","article"]][0]{\n    ...,\n    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": pt::text(body[0...1][style == "lead"]), "organization": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]).title}}},\n    _type == "article" => {"date": coalesce(date, publishedAt), "relatedCards": (relatedStories[]->)[(_type != "article" || slug.current != "olive-grove")]{_id, _type, slug, organizationRef, externalUrl, title, summary, image,\n  "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt)}},\n    "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}\n  }': CONTENT_QUERY_RESULT
     '*[_type in ["page","place","event","article"] && defined(slug.current) && (_type != "article" || slug.current != "olive-grove")]{_id, _type, slug, organizationRef, externalUrl}': SITEMAP_QUERY_RESULT
-    '*[_type in ["page", "place", "event", "article"] && (_type != "article" || slug.current != "olive-grove") &&\n  defined(title) && (defined(slug.current) || defined(externalUrl))]{\n    _id, _type, slug, organizationRef, externalUrl, title, "description": array::join(array::compact([subtitle, summary]), " "), "text": array::join(array::compact([\n  slug.current,\n  coalesce(organizationRef->title, $organizations[id == ^.organizationRef._ref][0].title),\n  select(!defined(externalUrl) => pt::text(body)),\n  ...coalesce(contentSections[].title, []),\n  ...coalesce(contentSections[].links[].label, []),\n  ...coalesce(contentSections[]{"text": pt::text(body)}.text, []),\n  ...coalesce(contentSections[].entries[].title, []),\n  ...coalesce(contentSections[].entries[].links[].label, []),\n  ...coalesce(contentSections[].entries[]{"text": pt::text(body)}.text, []),\n  ...coalesce(boardMembers[].name, []), ...coalesce(boardMembers[].role, []),\n  ...coalesce(boardMembers[].affiliation, []), ...coalesce(boardMembers[].bio, []),\n  ...coalesce(staffMembers[].name, []), ...coalesce(staffMembers[].role, []),\n  ...coalesce(staffMembers[].affiliation, []), ...coalesce(staffMembers[].bio, []),\n  ...coalesce(partners[].name, []), ...coalesce(supporterYears[].groups[].supporters[].name, []),\n  ...coalesce(initiativeCards[!defined(page)].title, []), ...coalesce(initiativeCards[].summary, []),\n  ...coalesce(donationSections[].title, []), ...coalesce(donationSections[].label, []), ...coalesce(donationSections[].summary, []),\n  ...coalesce(donationSections[].ways[].title, []), ...coalesce(donationSections[].ways[].summary, []),\n  ...coalesce(donationSections[].levels[].title, []), ...coalesce(donationSections[].levels[].summary, []),\n  ...coalesce(timelineEntries[].dateLabel, []), ...coalesce(timelineEntries[].description, [])\n]), " ")\n}': SEARCH_CATALOG_QUERY_RESULT
-    '*[_type in ["page", "place", "event", "article"] && _id in $ids]{\n  _id, _type, slug, organizationRef, externalUrl, title, summary, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt), subtitle,\n  "image": select(_type == "place" => gallery[defined(asset)][0], image),\n  "bodyText": select(!defined(externalUrl) =>\n    pt::text(body[_type == "block" && (!defined(style) || style in ["normal", "lead"]) &&\n      !defined(listItem) && pt::text([@]) match "*"][0...1]))\n}': SEARCH_CARDS_QUERY_RESULT
+    '*[_type in ["page", "place", "event", "article"] && (_type != "article" || slug.current != "olive-grove") &&\n  defined(title) && (defined(slug.current) || defined(externalUrl))]{\n    _id, _type, slug, organizationRef, externalUrl, title, "description": summary, "text": array::join(array::compact([\n  slug.current,\n  coalesce(organizationRef->title, $organizations[id == ^.organizationRef._ref][0].title),\n  select(!defined(externalUrl) => pt::text(body)),\n  ...coalesce(contentSections[].title, []),\n  ...coalesce(contentSections[].links[].label, []),\n  ...coalesce(contentSections[]{"text": pt::text(body)}.text, []),\n  ...coalesce(contentSections[].entries[].title, []),\n  ...coalesce(contentSections[].entries[].links[].label, []),\n  ...coalesce(contentSections[].entries[]{"text": pt::text(body)}.text, []),\n  ...coalesce(boardMembers[].name, []), ...coalesce(boardMembers[].role, []),\n  ...coalesce(boardMembers[].affiliation, []), ...coalesce(boardMembers[].bio, []),\n  ...coalesce(staffMembers[].name, []), ...coalesce(staffMembers[].role, []),\n  ...coalesce(staffMembers[].affiliation, []), ...coalesce(staffMembers[].bio, []),\n  ...coalesce(partners[].name, []), ...coalesce(supporterYears[].groups[].supporters[].name, []),\n  ...coalesce(initiativeCards[!defined(page)].title, []), ...coalesce(initiativeCards[].summary, []),\n  ...coalesce(donationSections[].title, []), ...coalesce(donationSections[].label, []), ...coalesce(donationSections[].summary, []),\n  ...coalesce(donationSections[].ways[].title, []), ...coalesce(donationSections[].ways[].summary, []),\n  ...coalesce(donationSections[].levels[].title, []), ...coalesce(donationSections[].levels[].summary, []),\n  ...coalesce(timelineEntries[].dateLabel, []), ...coalesce(timelineEntries[].description, [])\n]), " ")\n}': SEARCH_CATALOG_QUERY_RESULT
+    '*[_type in ["page", "place", "event", "article"] && _id in $ids]{\n  _id, _type, slug, organizationRef, externalUrl, title, summary, "orgTheme": coalesce(organizationRef->, *[_type == "organization" && _id == "organization-" + string::split(^.organizationRef._ref, ".")[1]][0]){title, light, dark}, startsAt, endsAt, repeatsUntil, allDay, "date": coalesce(date, publishedAt),\n  "image": select(_type == "place" => gallery[defined(asset)][0], image),\n  "bodyText": select(!defined(externalUrl) =>\n    pt::text(body[_type == "block" && (!defined(style) || style in ["normal", "lead"]) &&\n      !defined(listItem) && pt::text([@]) match "*"][0...1]))\n}': SEARCH_CARDS_QUERY_RESULT
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

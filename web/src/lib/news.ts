@@ -16,12 +16,13 @@ const getNewsRoutes = cache(async () =>
   (await readContent(NEWS_ROUTES_QUERY)).flatMap((doc) => {
     const route = routeSummary(doc)
     if (!route) return []
-    return [{
-      ...route,
-      subtitle: doc.subtitle,
-      summary: doc.summary,
-      owner: publicOrganizationId(doc.organizationRef?._ref),
-    }]
+    return [
+      {
+        ...route,
+        summary: doc.summary,
+        owner: publicOrganizationId(doc.organizationRef?._ref),
+      },
+    ]
   }),
 )
 
@@ -47,10 +48,8 @@ export const getNewsPage = cache(async (requestedPage?: string) => {
   return {featured, entries, page, totalPages}
 })
 
-function newsTopics(title: string, subtitle?: string | null, summary?: string | null) {
-  const topics = new Map<string, number>(
-    [...topicStems([subtitle, summary].filter(Boolean).join(' '))].map((term) => [term, 1]),
-  )
+function newsTopics(title: string, summary?: string | null) {
+  const topics = new Map<string, number>([...topicStems(summary ?? '')].map((term) => [term, 1]))
   for (const term of topicStems(title)) topics.set(term, 3)
   return topics
 }
@@ -62,10 +61,10 @@ export async function getRelatedNews(entry: ContentEntry) {
   const routes = await getNewsRoutes()
   const owner = routes.find(({id}) => id === entry.id)?.owner
   const candidates = routes.filter(({id, href}) => id !== entry.id && href !== entry.href)
-  const topics = newsTopics(entry.title, entry.subtitle, entry.summary || bodyLeadText(entry.body))
+  const topics = newsTopics(entry.title, entry.summary || bodyLeadText(entry.body))
   const frequency = new Map<string, number>()
   const indexed = candidates.map((candidate) => {
-    const terms = newsTopics(candidate.title, candidate.subtitle, candidate.summary)
+    const terms = newsTopics(candidate.title, candidate.summary)
     for (const term of terms.keys()) frequency.set(term, (frequency.get(term) ?? 0) + 1)
     return {...candidate, terms}
   })

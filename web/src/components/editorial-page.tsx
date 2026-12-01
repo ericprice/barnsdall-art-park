@@ -31,7 +31,7 @@ export function EditorialPage({
       id="main-content"
       className={className ? `editorial-page ${className}` : 'editorial-page'}
     >
-      <PageHeading title={title} subtitle={entry.subtitle} label={label} navigation={navigation} />
+      <PageHeading title={title} label={label} navigation={navigation} />
       <StoryGallery key={entry.id} images={images} showCaption />
       <div className="editorial-page__columns">
         <SidebarLinks

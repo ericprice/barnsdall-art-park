@@ -34,6 +34,8 @@ export const interfaceText = {
   nextStory: 'Next story',
   loadMore: 'Load more',
   getTickets: 'Get tickets',
+  enlargePhoto: 'Enlarge photograph',
+  photoViewer: 'Photograph viewer',
   previousPhoto: 'Previous photograph',
   nextPhoto: 'Next photograph',
   noEvents: 'No events.',

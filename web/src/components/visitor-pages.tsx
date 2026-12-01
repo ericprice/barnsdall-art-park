@@ -1,6 +1,6 @@
 import type {ContentEntry, SiteSettings} from '@/lib/content'
 import {leadingBodyBlock} from '@/lib/body-layout'
-import {ParkImage} from './park-image'
+import {VisitorMapPhoto} from './visitor-map-photo'
 import {ActionLinks} from './action-links'
 import {EditorialPage} from './editorial-page'
 import {QuoteBand} from './quote-band'
@@ -17,11 +17,7 @@ export function VisitPage({entry, settings}: Props) {
   const lead = policies ? undefined : leadingBodyBlock(entry.body)
   return (
     <main id="main-content" className={'visitor-arrival' + (policies ? ' visitor-policies' : '')}>
-      <PageHeading
-        title={entry.title}
-        subtitle={entry.subtitle}
-        navigation={{path: entry.href, settings}}
-      />
+      <PageHeading title={entry.title} navigation={{path: entry.href, settings}} />
       {lead && (
         <div className="visitor-prose">
           <RichText value={[lead]} />
@@ -32,15 +28,7 @@ export function VisitPage({entry, settings}: Props) {
           <LegacyPoliciesLink />
           {(entry.image || map) && (
             <div id={map?.anchor || 'map'} className="visitor-map">
-              {entry.image && (
-                <ParkImage
-                  image={entry.image}
-                  className="visitor-map__image"
-                  intrinsicWidth={800}
-                  priority
-                  sizes="(max-width: 64rem) 100vw, 64rem"
-                />
-              )}
+              {entry.image && <VisitorMapPhoto image={entry.image} />}
               <RichText value={map?.body} />
               <ActionLinks links={map?.links.filter((link) => !link.download)} variant="display" />
             </div>

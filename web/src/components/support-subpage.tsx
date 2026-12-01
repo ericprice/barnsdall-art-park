@@ -201,8 +201,7 @@ export function SupportSubpage({
   return (
     <main id="main-content" className="interior support-subpage">
       <PageHeading
-        title={department?.title ?? entry.title}
-        subtitle={entry.subtitle}
+        title={entry.title.includes(': ') ? entry.title : (department?.title ?? entry.title)}
         navigation={{path, settings}}
       />
       {!!entry.body?.length && (

@@ -30,6 +30,7 @@ import {CalendarIcon} from '@sanity/icons/Calendar'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 
 const title = defineField({name: 'title', type: 'string', validation: (r) => r.required()})
+const contentTitle = {...title, description: 'For a title with a subtitle, use “Title: Subtitle”.'}
 const slug = defineField({
   name: 'slug',
   type: 'slug',
@@ -54,12 +55,6 @@ const slug = defineField({
       ),
 })
 const summary = defineField({name: 'summary', type: 'text', rows: 3})
-const subtitle = defineField({
-  name: 'subtitle',
-  type: 'string',
-  description: 'Shown beneath the title on the website.',
-})
-
 const image = defineField({name: 'image', type: 'parkImage'})
 const mainImage = {...image, title: 'Main image'}
 const editorialImage = defineField({name: 'image', title: 'Main image', type: 'editorialImage'})
@@ -93,8 +88,6 @@ export const siteSettings = defineType({
   fields: [
     title,
     defineField({name: 'description', title: 'Site description', type: 'text', rows: 3}),
-    defineField({...subtitle, name: 'eventsSubtitle', title: 'What’s On subtitle'}),
-    defineField({...subtitle, name: 'newsSubtitle', title: 'News subtitle'}),
     defineField({
       name: 'searchPlaceholders',
       title: 'Search placeholders',
@@ -204,7 +197,6 @@ export const homePage = defineType({
   title: 'Homepage',
   type: 'document',
   fields: [
-    subtitle,
     defineField({
       name: 'heroSlides',
       title: 'Featured stories',
@@ -330,9 +322,8 @@ export const page = defineType({
     hideAllFields,
   ],
   fields: [
-    {...title, group: 'content'},
+    {...contentTitle, group: 'content'},
     {...organizationReference, group: 'content'},
-    {...subtitle, group: 'content'},
     {...body, group: 'content'},
     {...slug, group: 'content'},
     {
@@ -425,7 +416,11 @@ export const place = defineType({
   type: 'document',
   groups: [contentGroup, {...imagesGroup, hidden: linksOut}, hideAllFields],
   fields: [
-    {...title, group: 'content'},
+    {
+      ...title,
+      group: 'content',
+      description: 'Use “Name: Description” to include a description in Explore the Park.',
+    },
     {...organizationReference, group: 'content'},
     defineField({
       name: 'externalUrl',
@@ -434,12 +429,6 @@ export const place = defineType({
       type: 'url',
       description: 'Enter the destination for a location with its own website.',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
-    }),
-    defineField({
-      name: 'subtitle',
-      group: 'content',
-      type: 'string',
-      description: 'Shown in Explore the Park and beneath the title on an on-site location page.',
     }),
     {...body, group: 'content', hidden: linksOut},
     {...slug, group: 'content'},
@@ -488,8 +477,7 @@ export const article = defineType({
   type: 'document',
   groups: [contentGroup, imagesGroup, hideAllFields],
   fields: [
-    {...title, group: 'content'},
-    {...subtitle, group: 'content'},
+    {...contentTitle, group: 'content'},
     defineField({
       name: 'date',
       title: 'Date',
@@ -549,14 +537,13 @@ export const event = defineType({
   type: 'document',
   groups: [contentGroup, imagesGroup, {name: 'schedule', title: 'Schedule'}, hideAllFields],
   fields: [
-    {...title, group: 'content'},
+    {...contentTitle, group: 'content'},
     defineField({
       ...organizationReference,
       group: 'content',
       validation: (rule) => rule.required(),
     }),
     externalStoryUrl('event'),
-    {...subtitle, group: 'content'},
     {...body, group: 'content'},
     defineField({
       ...slug,

@@ -8,16 +8,13 @@ import {EntryDate} from './entry-meta'
 import {FeatureContent} from './feature-content'
 import {QuoteBand} from './quote-band'
 import {ParkImage} from './park-image'
-import {PageSubtitle} from './page-heading'
 
 export function NewsListing({
   listing,
   text,
-  subtitle,
 }: {
   listing: Awaited<ReturnType<typeof getNewsPage>>
   text: InterfaceText
-  subtitle?: string
 }) {
   const {featured, entries, page, totalPages} = listing
   const featuredCutout = isCutout(featured?.image)
@@ -26,7 +23,6 @@ export function NewsListing({
     <main id="main-content" className="news-index listing">
       <header className="listing-head">
         <h1>{text.news}</h1>
-        <PageSubtitle subtitle={subtitle} />
       </header>
       {featured && (
         <article

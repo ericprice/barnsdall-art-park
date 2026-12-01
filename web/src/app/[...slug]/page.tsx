@@ -42,8 +42,7 @@ export async function generateMetadata({params, searchParams}: Props): Promise<M
   return {
     ...(canonical ? {alternates: {canonical}} : {}),
     title: listingTitle || entry?.title || interfaceText.notFound,
-    description:
-      entry?.summary || entry?.subtitle || bodyLeadText(entry?.body) || settings.description,
+    description: entry?.summary || bodyLeadText(entry?.body) || settings.description,
     ...(entry?.image && typeof entry.image !== 'string' && entry.image.asset
       ? {
           openGraph: {
@@ -58,22 +57,12 @@ export default async function ContentPage({params, searchParams}: Props) {
   const {slug} = await params
   const path = `/${slug.join('/')}`
   if (path === '/whats-on') {
-    const [{settings}, events, filters] = await Promise.all([getShell(), getEvents(), searchParams])
-    return (
-      <EventsBrowser
-        text={interfaceText}
-        events={events}
-        params={filters}
-        subtitle={settings.eventsSubtitle}
-      />
-    )
+    const [events, filters] = await Promise.all([getEvents(), searchParams])
+    return <EventsBrowser text={interfaceText} events={events} params={filters} />
   }
   if (path === '/news') {
-    const [{settings}, listing] = await Promise.all([
-      getShell(),
-      searchParams.then((filters) => getNewsPage(filters.page)),
-    ])
-    return <NewsListing text={interfaceText} listing={listing} subtitle={settings.newsSubtitle} />
+    const listing = await searchParams.then((filters) => getNewsPage(filters.page))
+    return <NewsListing text={interfaceText} listing={listing} />
   }
   const entry = await getEntry(path)
   if (!entry) notFound()
@@ -106,7 +95,11 @@ export default async function ContentPage({params, searchParams}: Props) {
       entry={entry}
       className={foundation ? 'foundation-page' : undefined}
       introHeading={foundation ? foundationHeadings.mission : undefined}
-      title={path.startsWith('/support/') ? interfaceText.support : entry.title}
+      title={
+        path.startsWith('/support/') && !entry.title.includes(': ')
+          ? interfaceText.support
+          : entry.title
+      }
       navigation={{path, settings: (await getShell()).settings}}
       afterBody={
         <>

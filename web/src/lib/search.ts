@@ -96,7 +96,7 @@ export async function searchResultPage(
       {
         ...toContentEntry(doc),
         image: imageAspectRatio(doc.image) ? doc.image : undefined,
-        summary: excerpt(doc.summary, doc.subtitle, doc.bodyText),
+        summary: excerpt(doc.summary, doc.bodyText),
       },
     ]),
   )

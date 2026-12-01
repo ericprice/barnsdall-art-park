@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'dots' as *;
 
 .hero {
   --slide-fade: 800ms;
@@ -24,33 +25,18 @@
   pointer-events: none;
 }
 .hero__frame {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  // Lay the original portrait-shaped dots on their side for the landscape slideshow.
-  width: 100cqh;
-  height: 100cqw;
-  --dot-turn: 90deg;
-  rotate: var(--dot-turn);
-  mask-position: center;
-  mask-size: contain;
-  mask-repeat: no-repeat;
+  @include olive-photo-mask;
   background: var(--org-light);
   opacity: 0;
   transition: opacity var(--slide-fade) ease;
   &[data-flipped='true'] {
-    --dot-turn: -90deg;
+    --dot-flip: 180deg;
   }
   &[data-current='true'] {
     opacity: 1;
   }
 }
 .hero__photo {
-  position: relative;
-  width: 100cqw;
-  height: 100cqh;
-  rotate: calc(0deg - var(--dot-turn));
   img {
     @include cover-image;
     scale: 1.055;
@@ -165,14 +151,6 @@
   }
   .hero__shape {
     inset-inline: calc(var(--carousel-control-inset) + var(--carousel-control-size) / 2 + 1rem);
-  }
-  .hero__frame {
-    width: 100cqw;
-    height: 100cqh;
-    --dot-turn: 0deg;
-    &[data-flipped='true'] {
-      --dot-turn: 180deg;
-    }
   }
   .hero__story {
     width: calc(100% - 3rem);

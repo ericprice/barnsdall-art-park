@@ -17,17 +17,16 @@ export const DESTINATIONS_QUERY = defineQuery(`*[_id in $ids]{${routeFields}}`)
 export const SHELL_QUERY = defineQuery(`{
   "organizationColors": *[_type == "organization"] | order(displayOrder asc, lower(title) asc, _id asc){_id, light, dark},
   "settings": *[_id == "siteSettings" && _type == "siteSettings"][0]{
-    title, description, eventsSubtitle, newsSubtitle, footer, address, socialLinks, footerText, landAcknowledgment, quotes,
+    title, description, footer, address, socialLinks, footerText, landAcknowledgment, quotes,
     navigation, searchPlaceholders, footerLinks, legalPages[]->{_id, title, "slug": slug.current}
-  },
-  "homeSubtitle": *[_id == "homePage" && _type == "homePage"][0].subtitle
+  }
 }`)
 
 export const HOME_QUERY = defineQuery(`{
   "home": *[_id == "homePage" && _type == "homePage"][0]{
     historyLink, heroSlides[]{_key, title, summary, image, link, organizationRef, "orgTheme": ${owner}{title, light, dark}}, celebration,
     features[]{image, caption, background, entry->{${cardFields}}},
-    exploreLocations[]{image, location->{${routeFields}, title, subtitle, "orgTheme": ${owner}{title, light, dark}}}
+    exploreLocations[]{image, location->{${routeFields}, title, "orgTheme": ${owner}{title, light, dark}}}
   },
   "milestones": *[_id == $historyId][0].timelineEntries[showOnHomepage == true]{
     _key, "year": coalesce(homeHighlight.year,dateLabel), "summary": coalesce(homeHighlight.summary,description), link
@@ -39,7 +38,7 @@ export const EVENTS_QUERY = defineQuery(
 )
 
 export const NEWS_ROUTES_QUERY = defineQuery(
-  `*[_type == "article" && defined(slug.current) && ${canonicalRoute}] | order(${newsOrder}){${routeFields}, title, subtitle, summary}`,
+  `*[_type == "article" && defined(slug.current) && ${canonicalRoute}] | order(${newsOrder}){${cardBase}}`,
 )
 
 // Use the same stable sort as the News index. Undated stories follow all dated stories.
@@ -65,7 +64,7 @@ export const NEWS_CARDS_QUERY = defineQuery(`*[_type == "article" && _id in $ids
 export const CONTENT_QUERY = defineQuery(
   `*[_type == $type && slug.current == $slug && _type in ["page","place","event","article"]][0]{
     ...,
-    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": coalesce(subtitle, pt::text(body[0...1][style == "lead"])), "organization": ${owner}.title}}},
+    _type == "page" => {initiativeCards[]{..., "detail": page->{title, "slug": slug.current, "summary": pt::text(body[0...1][style == "lead"]), "organization": ${owner}.title}}},
     _type == "article" => {${dateField}, "relatedCards": (relatedStories[]->)[${canonicalRoute}]{${cardFields}}},
     "orgTheme": ${owner}{title, light, dark}
   }`,
@@ -100,12 +99,12 @@ const searchText = `array::join(array::compact([
 
 export const SEARCH_CATALOG_QUERY = defineQuery(`*[_type in ["page", "place", "event", "article"] && ${canonicalRoute} &&
   defined(title) && (defined(slug.current) || defined(externalUrl))]{
-    ${routeFields}, title, "description": array::join(array::compact([subtitle, summary]), " "), "text": ${searchText}
+    ${routeFields}, title, "description": summary, "text": ${searchText}
 }`)
 
 export const SEARCH_CARDS_QUERY =
   defineQuery(`*[_type in ["page", "place", "event", "article"] && _id in $ids]{
-  ${cardBase}, ${cardMeta}, subtitle,
+  ${cardBase}, ${cardMeta},
   "image": select(_type == "place" => gallery[defined(asset)][0], image),
   "bodyText": select(!defined(externalUrl) =>
     pt::text(body[_type == "block" && (!defined(style) || style in ["normal", "lead"]) &&

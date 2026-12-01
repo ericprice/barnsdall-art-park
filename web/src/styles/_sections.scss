@@ -21,11 +21,6 @@
     @include type-size(display);
     text-wrap: balance;
   }
-  &__subtitle {
-    font: 400 var(--type-section)/var(--leading-section) var(--lead);
-    margin-top: 0.12em;
-    text-wrap: balance;
-  }
 }
 .subnav {
   @include display-type(title);

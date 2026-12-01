@@ -75,7 +75,8 @@ export function Hero({slides}: Pick<HomeContent, 'slides'>) {
               <div
                 key={story.id}
                 className="hero__frame"
-                data-flipped={i % 2 === 1}
+                data-horizontal={i % 2 === 0}
+                data-flipped={i % 4 >= 2}
                 style={{
                   ...themeStyle(themeForEntry(story), story.image),
                   maskImage: `url('/identity/dots/${slideDots[i % slideDots.length]}.svg')`,

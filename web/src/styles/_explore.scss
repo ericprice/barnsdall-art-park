@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'dots' as *;
 
 .explore {
   isolation: isolate;
@@ -16,6 +17,10 @@
   left: 30%;
   z-index: -1;
   width: 36%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
   transform: translateX(-50%);
   transition: left 0.45s ease;
   pointer-events: none;
@@ -33,12 +38,8 @@
     left: 65%;
   }
   > div {
+    @include olive-photo-mask;
     background: var(--org-light, var(--pale-green));
-    position: absolute;
-    inset: 0;
-    mask-position: center;
-    mask-size: contain;
-    mask-repeat: no-repeat;
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -95,8 +96,8 @@
     &[data-current='true']::before {
       content: '';
       position: absolute;
-      inset: -0.65em 12.5%;
-      mask: var(--label-dot) center / 100% 100% no-repeat;
+      inset: -0.65em 0;
+      mask: var(--label-dot) center / contain no-repeat;
       background: var(--ink);
     }
   }

@@ -4,7 +4,7 @@ import {PortableText} from 'next-sanity'
 import {DotLink} from './action-links'
 import Link from './route-link'
 import {PhotoFigure} from './photo-figure'
-import {headingAnchor, linkDestination, standaloneLink} from '@/lib/body-layout'
+import {blockText, headingAnchor, linkDestination, standaloneLink} from '@/lib/body-layout'
 import type {OrganizationTheme} from '../../../shared/organizations'
 import type {
   FooterProse,
@@ -52,7 +52,10 @@ export function RichText({value, orgTheme}: {value?: RichTextValue; orgTheme?: O
             },
           },
           block: {
-            lead: ({children}) => <p className="lead">{children}</p>,
+            lead: ({value, children}) => {
+              const isQuote = /^(?:“[\s\S]+”|"[\s\S]+")$/.test(blockText(value).trim())
+              return <p className={isQuote ? 'lead lead--quote' : 'lead'}>{children}</p>
+            },
             pullQuote: ({children}) => (
               <blockquote className="rich-text__pull-quote">{children}</blockquote>
             ),

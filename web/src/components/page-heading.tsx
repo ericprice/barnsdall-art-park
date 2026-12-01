@@ -5,20 +5,14 @@ import {EntryLabel} from './entry-meta'
 
 export type PageHeadingNavigation = {path: string; settings: SiteSettings}
 
-export function PageSubtitle({subtitle}: {subtitle?: string | null}) {
-  return subtitle ? <p className="page-heading__subtitle">{subtitle}</p> : null
-}
-
 export function PageHeading({
   title,
-  subtitle,
   label,
   navigation,
   className,
   children,
 }: {
   title: string
-  subtitle?: string | null
   label?: string | null
   navigation?: PageHeadingNavigation
   className?: string
@@ -37,7 +31,6 @@ export function PageHeading({
     <header className={className ? `page-heading ${className}` : 'page-heading'}>
       <EntryLabel label={label} large />
       <h1>{title}</h1>
-      <PageSubtitle subtitle={subtitle} />
       {children}
       {!!links?.length && (
         <nav className="subnav" aria-label="Section navigation">

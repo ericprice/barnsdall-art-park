@@ -5,6 +5,33 @@
   mask: var(--olive-dot, url('/identity/dots/#{$number}.svg')) center / contain no-repeat;
 }
 
+@mixin olive-photo-mask {
+  --dot-turn: var(--dot-flip, 0deg);
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100cqw;
+  height: 100cqh;
+  rotate: var(--dot-turn);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+
+  &[data-horizontal='true'] {
+    --dot-turn: calc(90deg + var(--dot-flip, 0deg));
+    width: 100cqh;
+    height: 100cqw;
+  }
+  > div {
+    // Counter-rotate the photo to keep it upright inside the mask.
+    position: relative;
+    width: 100cqw;
+    height: 100cqh;
+    rotate: calc(0deg - var(--dot-turn));
+  }
+}
+
 @mixin text-dot {
   @include olive-dot;
   inline-size: var(--small-seed-size);

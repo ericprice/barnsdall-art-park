@@ -61,7 +61,6 @@ export type ContentEntry = {
   gallery?: (ParkImage & {_key: string})[]
   endsAt?: string | null
   ticketLink?: {label?: string; href?: string} | null
-  subtitle?: string
   sidebarLinks?: Place['sidebarLinks']
   template?: Page['template']
   relatedStories?: ContentEntry[]
@@ -86,8 +85,6 @@ export type SiteSettings = {
   footerLinks?: {label?: string; href?: string; _key?: string}[]
   title: string
   description: string
-  eventsSubtitle?: string
-  newsSubtitle?: string
   searchPlaceholders: string[]
   footer: NonNullable<NonNullable<SHELL_QUERY_RESULT['settings']>['footer']>
   navigation: NavItem[]
@@ -156,7 +153,6 @@ export function toContentEntry(source: DocumentEntry): ContentEntry {
     gallery: 'gallery' in doc ? doc.gallery : undefined,
     endsAt: 'endsAt' in doc ? doc.endsAt : null,
     ticketLink: 'ticketLink' in doc ? doc.ticketLink : null,
-    subtitle: 'subtitle' in doc ? doc.subtitle || undefined : undefined,
     sidebarLinks: 'sidebarLinks' in doc ? doc.sidebarLinks : undefined,
     template: 'template' in doc ? doc.template || undefined : undefined,
     relatedStories:
@@ -185,8 +181,6 @@ function settingsFor(s: SHELL_QUERY_RESULT['settings']): SiteSettings {
     footerLinks: s?.footerLinks ?? undefined,
     title: s?.title || 'Barnsdall Art Park Foundation',
     description: s?.description || '',
-    eventsSubtitle: s?.eventsSubtitle ?? undefined,
-    newsSubtitle: s?.newsSubtitle ?? undefined,
     // Studio unsets a primitive array when its final item is removed.
     searchPlaceholders: s
       ? (s.searchPlaceholders ?? []).map((phrase) => phrase.trim()).filter(Boolean)
@@ -223,7 +217,6 @@ export const getShell = cache(async () => {
   return {
     settings: settingsFor(data.settings),
     organizationColors,
-    homeSubtitle: data.homeSubtitle ?? undefined,
   }
 })
 

@@ -80,11 +80,30 @@
 
 @media (width > 44rem) {
   .feature-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     @include content-grid-gap(site-size(2.4), var(--gutter));
   }
   .home-feature .content-card__image {
     height: site-size(21.8);
     max-width: 100%;
+  }
+}
+
+@media (width >= $site-width) {
+  .feature-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .home-feature {
+    flex: 0 0 calc((100% - 4 * var(--gutter)) / 5);
+
+    .content-card__image {
+      width: auto;
+
+      &[data-treatment='cutout'] {
+        width: auto;
+        max-width: calc(100% / var(--cutout-scale, 1.35));
+      }
+    }
   }
 }
