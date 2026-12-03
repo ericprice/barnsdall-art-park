@@ -107,6 +107,28 @@ export function archiveYears(events: Schedule[], today: string) {
   return [...years].sort().reverse()
 }
 
+// Archive cards are indexed by event, rather than repeated in every occupied month.
+export function archiveEntries(events: ContentEntry[], today: string, year: string) {
+  if (!/^\d{4}$/.test(year)) return []
+  const from = year + '-01-01'
+  const to = year + '-12-31'
+  const seen = new Set<string>()
+  return events
+    .flatMap((entry) => {
+      const bounds = eventBounds(entry)
+      if (!bounds || bounds.end >= today || !overlapsDays(entry, from, to) || seen.has(entry.id))
+        return []
+      seen.add(entry.id)
+      return [{entry, lastDay: bounds.end < to ? bounds.end : to, firstDay: bounds.start}]
+    })
+    .sort((a, b) =>
+      b.lastDay.localeCompare(a.lastDay) ||
+      b.firstDay.localeCompare(a.firstDay) ||
+      a.entry.id.localeCompare(b.entry.id),
+    )
+    .map(({entry}) => entry)
+}
+
 // Group a continuing exhibition or weekly series under each month in which it actually happens.
 export function eventMonths(
   events: ContentEntry[],

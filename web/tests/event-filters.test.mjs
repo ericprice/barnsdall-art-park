@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  archiveEntries,
   archiveYears,
   eventDay,
   eventMonths,
@@ -122,4 +123,14 @@ test('applying the year before the month limit makes older entries reachable', (
   assert.deepEqual(monthKeys(true, 2, '2023'), ['2023-07'])
   assert.deepEqual(monthKeys(true, 2, '2022'), [])
   assert.deepEqual(monthKeys(false, 2, '2024'), [])
+})
+
+test('year sections render each archive record only once, even across months or duplicate input', () => {
+  const show = (year) =>
+    archiveEntries([recent, crossover, crossover, older, exhibition], '2026-12-02', year)
+  assert.deepEqual(show('2025'), [crossover])
+  assert.deepEqual(show('2024'), [crossover])
+  assert.deepEqual(show('2023'), [older])
+  assert.deepEqual(show('2027'), [])
+  assert.deepEqual(show('all'), [])
 })

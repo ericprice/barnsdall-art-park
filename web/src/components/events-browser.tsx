@@ -1,6 +1,6 @@
 import Link from './route-link'
 import type {ContentEntry, InterfaceText} from '@/lib/content'
-import {archiveYears, eventDay, eventMonths, readableMonth} from '@/lib/event-filters'
+import {archiveEntries, archiveYears, eventDay, eventMonths, readableMonth} from '@/lib/event-filters'
 import {ListingGrid} from './listing-card'
 import {QuoteBand} from './quote-band'
 import {ListingFilter} from './listing-filter'
@@ -28,13 +28,16 @@ export function EventsBrowser({
 }) {
   const today = eventDay(new Date().toISOString())!
   const archive = params.period === 'archive'
-  const count = Math.max(1, Math.min(200, parseInt(params.page || '1') || 1)) * 2
+  const page = Math.max(1, Math.min(200, parseInt(params.page || '1') || 1))
+  const count = page * 2
   const organizations = [...new Set(events.flatMap((event) => event.organization || []))].sort()
   const org = organizations.includes(params.organization || '') ? params.organization! : ''
   const filtered = org ? events.filter((event) => event.organization === org) : events
   const years = archive ? archiveYears(events, today) : []
   const year = years.find((value) => value === params.year) ?? years[0]
-  const groups = eventMonths(filtered, today, archive, count + 1, year)
+  const groups = archive ? [] : eventMonths(filtered, today, false, count + 1)
+  const cards = year ? archiveEntries(filtered, today, year) : []
+  const archiveLimit = page * 12
   const href = (change: ListingParams) =>
     listingUrl('/whats-on', {
       period: archive ? 'archive' : undefined,
@@ -42,24 +45,28 @@ export function EventsBrowser({
       year,
       ...change,
     })
-  const MonthHeading = archive && year ? 'h3' : 'h2'
   const months = groups.slice(0, count).map(([key, entries]) => (
     <section key={key} className="programme-month">
-      <MonthHeading>{readableMonth(key)}</MonthHeading>
+      <h2>{readableMonth(key)}</h2>
       <ListingGrid entries={entries} />
     </section>
   ))
-  const more = groups.length > count && (
+  const more = cards.length > archiveLimit && (
     <nav className="listing-paging" aria-label="More events">
-      <Link className="listing-paging__next" href={href({page: String(count / 2 + 1)})} scroll={false}>
+      <Link className="listing-paging__next" href={href({page: String(page + 1)})} scroll={false}>
         {text.loadMore} »
       </Link>
     </nav>
   )
   const listing = (
     <>
-      {months}
-      {!groups.length && <p className="listing-empty">{text.noEvents}</p>}
+      {cards.length > 0 ? (
+        <div className="programme-archive__cards">
+          <ListingGrid entries={cards.slice(0, archiveLimit)} />
+        </div>
+      ) : (
+        <p className="listing-empty">{text.noEvents}</p>
+      )}
       {more}
     </>
   )
@@ -115,7 +122,7 @@ export function EventsBrowser({
               {groups.length > count && (
                 <Link
                   className="listing-paging__next"
-                  href={href({page: String(count / 2 + 1)})}
+                  href={href({page: String(page + 1)})}
                   scroll={false}
                 >
                   {text.loadMore} »
