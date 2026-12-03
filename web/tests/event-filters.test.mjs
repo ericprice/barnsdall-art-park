@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  archiveYears,
   eventDay,
   eventMonths,
   scheduleLabel,
@@ -91,4 +92,34 @@ test('invalid and inverted end dates display the valid start time only', () => {
     assert.equal(scheduleLabel({...startOnly, endsAt}, true), scheduleLabel(startOnly, true))
     assert.equal(overlapsDays({...startOnly, endsAt}, '2027-03-05', '2027-03-05'), true)
   }
+})
+
+const crossover = {
+  ...exhibition,
+  date: '2024-12-31T22:00:00Z',
+  endsAt: '2025-02-10T22:00:00Z',
+}
+const older = {...exhibition, date: '2023-07-12T22:00:00Z', endsAt: undefined}
+const recent = {...exhibition, date: '2026-06-12T22:00:00Z', endsAt: undefined}
+
+test('archive offers only populated years, newest first, including both sides of New Year', () => {
+  assert.deepEqual(
+    archiveYears([recent, older, crossover, undated, exhibition], '2026-12-02'),
+    ['2026', '2025', '2024', '2023'],
+  )
+  assert.deepEqual(archiveYears([crossover], '2025-01-15'), [])
+  assert.deepEqual(archiveYears([{...recent, date: '2027-01-01T04:00:00Z'}], '2027-01-02'), ['2026'])
+})
+
+test('applying the year before the month limit makes older entries reachable', () => {
+  const events = [older, crossover, recent]
+  const monthKeys = (archive, limit, year) =>
+    eventMonths(events, '2026-12-02', archive, limit, year).map(([month]) => month)
+  assert.deepEqual(monthKeys(true, 1), ['2026-06'])
+  assert.deepEqual(monthKeys(true, 1, '2025'), ['2025-02'])
+  assert.deepEqual(monthKeys(true, 3, '2025'), ['2025-02', '2025-01'])
+  assert.deepEqual(monthKeys(true, 2, '2024'), ['2024-12'])
+  assert.deepEqual(monthKeys(true, 2, '2023'), ['2023-07'])
+  assert.deepEqual(monthKeys(true, 2, '2022'), [])
+  assert.deepEqual(monthKeys(false, 2, '2024'), [])
 })

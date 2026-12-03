@@ -82,10 +82,32 @@
     }
   }
 }
+.programme-archive {
+  margin-block-start: var(--page-heading-gap);
+
+  &__year {
+    @include display-type(title);
+    margin: 0.6em var(--gutter) 0;
+    padding-block: 0.35em;
+    border-block-start: 1px solid currentColor;
+    text-align: center;
+    scroll-margin-block-start: 6rem;
+
+    > a {
+      display: block;
+      text-decoration: none;
+      --hover-color: var(--pink);
+    }
+
+    > span {
+      @include active-nav-dot(var(--section-nav-dot), var(--pink));
+    }
+  }
+}
 .programme-month {
   margin: var(--page-heading-gap) var(--gutter) 0;
 }
-.programme-month > h2 {
+.programme-month > :is(h2, h3) {
   @include type-size(section);
   margin: 0 0 0.6em;
   text-align: center;

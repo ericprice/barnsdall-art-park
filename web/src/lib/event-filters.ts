@@ -94,19 +94,39 @@ export function scheduleLabel(event: Schedule, full = false) {
   return label
 }
 
+export function archiveYears(events: Schedule[], today: string) {
+  const years = new Set<string>()
+  for (const event of events) {
+    const bounds = eventBounds(event)
+    if (!bounds || bounds.end >= today) continue
+    for (let year = Number(bounds.start.slice(0, 4)); year <= Number(bounds.end.slice(0, 4)); year++) {
+      const key = String(year).padStart(4, '0')
+      if (overlapsDays(event, key + '-01-01', key + '-12-31')) years.add(key)
+    }
+  }
+  return [...years].sort().reverse()
+}
+
 // Group a continuing exhibition or weekly series under each month in which it actually happens.
 export function eventMonths(
   events: ContentEntry[],
   today: string,
   archive: boolean,
   limit: number,
+  archiveYear?: string,
 ) {
   const groups = new Map<string, ContentEntry[]>()
   for (const event of events) {
     const bounds = eventBounds(event)
     if (!bounds || (archive ? bounds.end >= today : bounds.end < today)) continue
-    const first = (archive || bounds.start >= today ? bounds.start : today).slice(0, 7)
-    const last = bounds.end.slice(0, 7)
+    let first = (archive || bounds.start >= today ? bounds.start : today).slice(0, 7)
+    let last = bounds.end.slice(0, 7)
+    if (archive && archiveYear && /^\d{4}$/.test(archiveYear)) {
+      const yearStart = archiveYear + '-01'
+      const yearEnd = archiveYear + '-12'
+      if (first < yearStart) first = yearStart
+      if (last > yearEnd) last = yearEnd
+    }
     let month = archive ? last : first
     let included = 0
     while (included < limit && month >= first && month <= last) {
