@@ -1,14 +1,32 @@
 // Identity colors are sampled from the supplied interface plates (palette, listings, and News).
+const facilityPalette = {
+  'organization-hollyhock': {
+    current: {light: '#E0A8B5', dark: '#B36C8F'},
+    previous: {light: '#FCC200', dark: '#C38500'},
+  },
+  'organization-gallery': {
+    current: {light: '#FCC200', dark: '#C38500'},
+    previous: {light: '#D4C3FF', dark: '#5C489D'},
+  },
+  'organization-arts': {
+    current: {light: '#E0A8B5', dark: '#B36C8F'},
+    previous: {light: '#F2DBDF', dark: '#B36C8F'},
+  },
+} as const
+
 export const organizationDocuments = [
   {_id: 'organization-park', title: 'The Park', light: '#99D289', dark: '#458933'},
-  {_id: 'organization-hollyhock', title: 'Hollyhock House', light: '#FCC200', dark: '#C38500'},
+  {
+    _id: 'organization-hollyhock',
+    title: 'Hollyhock House',
+    ...facilityPalette['organization-hollyhock'].current,
+  },
   {
     _id: 'organization-gallery',
     title: 'LA Municipal Art Gallery',
-    light: '#D4C3FF',
-    dark: '#5C489D',
+    ...facilityPalette['organization-gallery'].current,
   },
-  {_id: 'organization-arts', title: 'Arts Center', light: '#F2DBDF', dark: '#B36C8F'},
+  {_id: 'organization-arts', title: 'Arts Center', ...facilityPalette['organization-arts'].current},
   {_id: 'organization-theatre', title: 'Gallery Theatre', light: '#8E8B55', dark: '#605A4A'},
   {_id: 'organization-foundation', title: 'The Foundation', light: '#99D289', dark: '#458933'},
 ].map((org) => ({...org, _type: 'organization' as const}))
@@ -81,15 +99,24 @@ export function organizationTheme(
   projected?: ThemeProjection | null,
   name?: string | null,
 ): OrganizationTheme {
-  const fallback = organizationDocuments.find((doc) => doc._id === organizationIdFor(name))!
+  const id = organizationIdFor(name || projected?.title)
+  const fallback = organizationDocuments.find((doc) => doc._id === id)!
+  // Reconcile saved copies of the old defaults while keeping other editor-set colors.
+  const facility = facilityPalette[id as keyof typeof facilityPalette]
+  const light = hexColor(projected?.light)
+  const dark = hexColor(projected?.dark)
+  const usesPreviousDefault =
+    facility &&
+    light?.toUpperCase() === facility.previous.light &&
+    dark?.toUpperCase() === facility.previous.dark
   return {
     title:
       projected?.title ||
       (name && !name.startsWith('organization.') && !name.startsWith('organization-')
         ? name
         : fallback.title),
-    light: hexColor(projected?.light) ?? fallback.light,
-    dark: hexColor(projected?.dark) ?? fallback.dark,
+    light: usesPreviousDefault ? facility.current.light : (light ?? fallback.light),
+    dark: usesPreviousDefault ? facility.current.dark : (dark ?? fallback.dark),
   }
 }
 

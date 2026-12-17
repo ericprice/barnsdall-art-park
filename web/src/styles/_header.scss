@@ -75,6 +75,26 @@ $compact-nav-height: $compact-nav-start + $compact-mark-height + $compact-nav-en
     margin-inline-start: auto;
     flex: none;
     padding-block: 0.3em;
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      @include olive-dot(5);
+      content: '';
+      position: absolute;
+      z-index: -1;
+      // Keep the original silhouette clear of the current, tighter masthead.
+      inset: calc(50% - 0.08em) auto auto 50%;
+      width: 2.2em;
+      height: 2.4em;
+      background-color: var(--green);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .park-header[data-expanded='true'] &::before {
+      background-color: var(--paper);
+    }
   }
 }
 .park-masthead {
